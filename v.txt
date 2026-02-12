@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Universo mágico 💜</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    height:100vh;
+    font-family:Georgia, serif;
+    background-image:url("universo.jpg");
+    background-size:cover;
+    background-position:center;
+    transition:0.5s;
+}
+
+/* capa oscura */
+body::before{
+    content:"";
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:rgba(10,0,30,0.5);
+    z-index:0;
+}
+
+/* partículas flotando */
+.particula{
+    position:absolute;
+    width:4px;
+    height:4px;
+    background:#d8b4fe;
+    border-radius:50%;
+    opacity:0.6;
+    animation:flotar 8s linear infinite;
+    z-index:1;
+}
+
+@keyframes flotar{
+    from{ transform:translateY(0); opacity:0.6; }
+    to{ transform:translateY(-100vh); opacity:0; }
+}
+
+/* estrellas */
+.star{
+    position:absolute;
+    width:40px;
+    height:40px;
+    background-image:url("estrella.png");
+    background-size:contain;
+    background-repeat:no-repeat;
+    cursor:pointer;
+    z-index:2;
+    animation:brillar 2s infinite alternate;
+}
+
+@keyframes brillar{
+    from{
+        filter: drop-shadow(0 0 10px #a855f7)
+                drop-shadow(0 0 30px #c084fc);
+    }
+    to{
+        filter: drop-shadow(0 0 25px #c084fc)
+                drop-shadow(0 0 80px #ffffff);
+    }
+}
+
+@keyframes brilloEspecial{
+    from{
+        filter: drop-shadow(0 0 80px #c084fc)
+                drop-shadow(0 0 150px #ffffff);
+        transform:scale(1);
+    }
+    to{
+        filter: drop-shadow(0 0 120px #ffffff)
+                drop-shadow(0 0 250px #ffffff);
+        transform:scale(1.2);
+    }
+}
+
+/* FLASH */
+#flash{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:#c084fc;
+    opacity:0;
+    z-index:5;
+    pointer-events:none;
+    transition:0.3s;
+}
+
+/* agujero negro */
+#agujero{
+    position:fixed;
+    width:0;
+    height:0;
+    background:black;
+    border-radius:50%;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    z-index:10;
+    display:none;
+}
+
+@keyframes absorber{
+    from{ width:0; height:0; }
+    to{ width:220vmax; height:220vmax; }
+}
+
+/* carta */
+#carta{
+    position:absolute;
+    width:140px;
+    height:100px;
+    background:#f3e8ff;
+    border-radius:10px;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    display:none;
+    z-index:20;
+    transition:0.3s;
+}
+
+/* ojitos parpadeando */
+.ojo{
+    position:absolute;
+    width:10px;
+    height:10px;
+    background:black;
+    border-radius:50%;
+    top:25px;
+    animation:parpadear 4s infinite;
+}
+
+@keyframes parpadear{
+    0%,90%,100%{ height:10px; }
+    95%{ height:2px; }
+}
+
+#ojo1{ left:40px; }
+#ojo2{ right:40px; }
+
+/* extremidades */
+.brazo, .pierna{
+    position:absolute;
+    background:#f3e8ff;
+}
+
+.brazo{ width:18px; height:8px; top:50px; }
+#brazo1{ left:-18px; }
+#brazo2{ right:-18px; }
+
+.pierna{ width:8px; height:18px; bottom:-18px; }
+#pierna1{ left:45px; }
+#pierna2{ right:45px; }
+
+/* correr */
+@keyframes moverExtremidades{
+    0%{ transform:rotate(0deg); }
+    50%{ transform:rotate(25deg); }
+    100%{ transform:rotate(0deg); }
+}
+
+.corriendo .brazo,
+.corriendo .pierna{
+    animation:moverExtremidades 0.25s infinite;
+}
+
+/* chat undertale */
+#chat{
+    position:absolute;
+    bottom:12%;
+    left:50%;
+    transform:translateX(-50%);
+    background:black;
+    color:white;
+    padding:18px 25px;
+    border:3px solid white;
+    font-family:monospace;
+    font-size:16px;
+    display:none;
+    z-index:40;
+}
+
+#opciones{
+    margin-top:10px;
+    text-align:center;
+}
+
+.opcion{
+    margin:0 20px;
+    cursor:pointer;
+}
+
+.opcion:hover{
+    background:white;
+    color:black;
+    padding:2px 6px;
+}
+
+/* carta abierta */
+#abierta{
+    position:absolute;
+    width:400px;
+    height:250px;
+    background:white;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%) scale(0);
+    border-radius:15px;
+    padding:20px;
+    text-align:center;
+    display:none;
+    z-index:50;
+    transition:1s;
+}
+
+.corazon{
+    font-size:40px;
+    animation:latir 1s infinite;
+}
+
+@keyframes latir{
+    0%{ transform:scale(1); }
+    50%{ transform:scale(1.2); }
+    100%{ transform:scale(1); }
+}
+</style>
+</head>
+
+<body>
+
+<div id="flash"></div>
+<div id="agujero"></div>
+
+<div id="carta">
+    <div class="ojo" id="ojo1"></div>
+    <div class="ojo" id="ojo2"></div>
+    <div class="brazo" id="brazo1"></div>
+    <div class="brazo" id="brazo2"></div>
+    <div class="pierna" id="pierna1"></div>
+    <div class="pierna" id="pierna2"></div>
+</div>
+
+<div id="chat">
+    * La carta te está mirando...<br><br>
+    ¿Lo quieres abrir?
+    <div id="opciones">
+        <span class="opcion" id="si">SI</span>
+        <span class="opcion" id="no">NO</span>
+    </div>
+</div>
+
+<div id="abierta">
+    <div class="corazon">💜</div>
+    <h2>Feliz cumpleaños Paola</h2>
+    <p>No llores por favor 💜</p>
+</div>
+
+<audio id="musica" src="musica.mp3"></audio>
+<audio id="blip" src="blip.mp3"></audio>
+
+<script>
+
+/* partículas flotando */
+for(let i=0;i<40;i++){
+    let p=document.createElement("div");
+    p.classList.add("particula");
+    p.style.left=Math.random()*100+"vw";
+    p.style.top=Math.random()*100+"vh";
+    document.body.appendChild(p);
+}
+
+/* estrellas */
+let totalEstrellas=20;
+let estrellaCorrecta=Math.floor(Math.random()*totalEstrellas);
+let agujero=document.getElementById("agujero");
+let carta=document.getElementById("carta");
+let abierta=document.getElementById("abierta");
+let musica=document.getElementById("musica");
+let chat=document.getElementById("chat");
+let flash=document.getElementById("flash");
+let blip=document.getElementById("blip");
+
+for(let i=0;i<totalEstrellas;i++){
+
+    let star=document.createElement("div");
+    star.classList.add("star");
+    star.style.left=Math.random()*95+"vw";
+    star.style.top=Math.random()*95+"vh";
+
+    if(i===estrellaCorrecta){
+
+        star.style.animation="brilloEspecial 1.2s infinite alternate";
+
+        star.addEventListener("click",function(){
+
+            /* flash */
+            flash.style.opacity="1";
+            setTimeout(()=>{ flash.style.opacity="0"; },300);
+
+            /* zoom */
+            document.body.style.transform="scale(1.1)";
+            setTimeout(()=>{ document.body.style.transform="scale(1)"; },500);
+
+            agujero.style.display="block";
+            agujero.style.animation="absorber 2s forwards";
+
+            setTimeout(function(){
+                document.body.style.background="black";
+                carta.style.display="block";
+                musica.play();
+            },2000);
+        });
+
+    }else{
+        star.addEventListener("click",function(){
+            star.style.opacity="0.3";
+        });
+    }
+
+    document.body.appendChild(star);
+}
+
+/* carta corre */
+let veces=0;
+
+carta.addEventListener("mouseover",function(){
+
+    if(veces < 3){
+
+        carta.classList.add("corriendo");
+
+        let nuevaX=Math.random()*70+10;
+        let nuevaY=Math.random()*70+10;
+
+        carta.style.transition="0.2s";
+        carta.style.left=nuevaX+"%";
+        carta.style.top=nuevaY+"%";
+
+        veces++;
+
+    }else{
+
+        carta.classList.remove("corriendo");
+
+        carta.style.transition="2s";
+        carta.style.left="50%";
+        carta.style.top="50%";
+
+        chat.style.display="block";
+        blip.play();
+    }
+});
+
+/* opciones */
+document.getElementById("si").addEventListener("click",function(){
+    carta.style.display="none";
+    chat.style.display="none";
+    abierta.style.display="block";
+
+    setTimeout(function(){
+        abierta.style.transform="translate(-50%,-50%) scale(1)";
+    },100);
+});
+
+document.getElementById("no").addEventListener("click",function(){
+    location.reload();
+});
+
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+cuando estra la estrella shuu crea una explocion particulas como un agujero negro shiiii y depues lo demas 
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>El Universo de Paola ✨</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    height:100vh;
+    font-family:Georgia, serif;
+    background-image:url("universo.jpg");
+    background-size:cover;
+    background-position:center;
+}
+
+body::before{
+    content:"";
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,40,0.5);
+    z-index:0;
+}
+
+.star{
+    position:absolute;
+    cursor:pointer;
+    z-index:2;
+    transition:0.2s;
+}
+
+.star:hover{
+    transform:scale(1.2);
+}
+
+#mensaje{
+    position:absolute;
+    top:35%;
+    width:100%;
+    text-align:center;
+    color:white;
+    font-size:2em;
+    display:none;
+    background:rgba(0,0,0,0.7);
+    padding:40px;
+    z-index:3;
+    animation:aparecer 2s forwards;
+}
+
+@keyframes aparecer{
+    from{opacity:0;}
+    to{opacity:1;}
+}
+</style>
+</head>
+
+<body>
+
+<div id="mensaje">
+🌷 Has encontrado la estrella correcta 🌷<br><br>
+El portal hacia el jardín secreto se abre… 👑✨
+</div>
+
+<script>
+
+let mensaje = document.getElementById("mensaje");
+let totalEstrellas = 40;
+let estrellaCorrecta = Math.floor(Math.random() * totalEstrellas);
+
+for(let i = 0; i < totalEstrellas; i++){
+
+    let star = document.createElement("div");
+    star.classList.add("star");
+
+    // Usar imagen personalizada
+    star.style.width = "40px";
+    star.style.height = "40px";
+    star.style.backgroundImage = "url('estrella.png')";
+    star.style.backgroundSize = "contain";
+    star.style.backgroundRepeat = "no-repeat";
+
+    star.style.left = Math.random()*95 + "vw";
+    star.style.top = Math.random()*95 + "vh";
+
+    if(i === estrellaCorrecta){
+        star.addEventListener("click", function(){
+            star.style.transform = "scale(1.8)";
+            star.style.filter = "drop-shadow(0 0 20px gold)";
+            mensaje.style.display = "block";
+        });
+    }else{
+        star.addEventListener("click", function(){
+            star.style.opacity = "0.2";
+        });
+    }
+
+    document.body.appendChild(star);
+}
+
+</script>
+
+</body>
+</html>

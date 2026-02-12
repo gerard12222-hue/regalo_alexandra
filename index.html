@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Universo mágico 💜</title>
+
+<style>
+
+/* ================= BASE ================= */
+
+body{
+    margin:0;
+    overflow:hidden;
+    height:100vh;
+    font-family:Georgia, serif;
+    background-image:url("universo.jpg");
+    background-size:cover;
+    background-position:center;
+    transition:transform 1s ease, filter 1s ease, background 2s ease;
+}
+
+body::before{
+    content:"";
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:rgba(10,0,30,0.5);
+    z-index:0;
+}
+
+/* ================= CÁMARA SHAKE ================= */
+
+@keyframes shake{
+    0%{ transform:translate(0,0); }
+    25%{ transform:translate(-6px,6px); }
+    50%{ transform:translate(6px,-6px); }
+    75%{ transform:translate(-4px,4px); }
+    100%{ transform:translate(0,0); }
+}
+
+.shake{
+    animation:shake 0.5s infinite;
+}
+
+/* ================= PARTÍCULAS ================= */
+
+.particula{
+    position:absolute;
+    width:4px;
+    height:4px;
+    background:#d8b4fe;
+    border-radius:50%;
+    opacity:0.7;
+    animation:flotar 10s linear infinite;
+    z-index:1;
+}
+
+@keyframes flotar{
+    from{ transform:translateY(0); }
+    to{ transform:translateY(-120vh); opacity:0; }
+}
+
+/* ================= EXPLOSIÓN ================= */
+
+.explosion{
+    position:absolute;
+    width:6px;
+    height:6px;
+    background:white;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:9;
+}
+
+/* ================= ESTRELLAS ================= */
+
+.star{
+    position:absolute;
+    width:40px;
+    height:40px;
+    background-image:url("estrella.png");
+    background-size:contain;
+    background-repeat:no-repeat;
+    cursor:pointer;
+    z-index:2;
+    animation:brillar 2s infinite alternate;
+}
+
+@keyframes brillar{
+    from{
+        filter: drop-shadow(0 0 20px #a855f7)
+                drop-shadow(0 0 50px #c084fc);
+    }
+    to{
+        filter: drop-shadow(0 0 50px #c084fc)
+                drop-shadow(0 0 150px #ffffff);
+    }
+}
+
+@keyframes brilloEspecial{
+    from{
+        filter: drop-shadow(0 0 150px #c084fc)
+                drop-shadow(0 0 300px #ffffff);
+        transform:scale(1);
+    }
+    to{
+        filter: drop-shadow(0 0 300px #ffffff)
+                drop-shadow(0 0 500px #ffffff);
+        transform:scale(1.5);
+    }
+}
+
+/* ================= AGUJERO ================= */
+
+#agujero{
+    position:fixed;
+    width:0;
+    height:0;
+    background:black;
+    border-radius:50%;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    z-index:10;
+    display:none;
+}
+
+@keyframes absorber{
+    from{ width:0; height:0; }
+    to{ width:350vmax; height:350vmax; }
+}
+
+/* ================= TEXTO INTRO ================= */
+
+#introTexto{
+    position:fixed;
+    top:40%;
+    width:100%;
+    text-align:center;
+    color:white;
+    font-family:monospace;
+    font-size:22px;
+    opacity:0;
+    transition:opacity 2s ease;
+    z-index:50;
+}
+
+/* ================= CAMINO ================= */
+
+#camino{
+    position:fixed;
+    bottom:0;
+    width:100%;
+    height:40%;
+    background:linear-gradient(to top, #111, transparent);
+    display:none;
+    z-index:6;
+}
+
+/* ================= CARTA ================= */
+
+#carta{
+    position:absolute;
+    width:150px;
+    height:110px;
+    background:#f3e8ff;
+    border-radius:12px;
+    top:60%;
+    left:-200px;
+    display:none;
+    z-index:20;
+    transition:all 0.3s ease;
+}
+
+.ojo{
+    position:absolute;
+    width:12px;
+    height:12px;
+    background:black;
+    border-radius:50%;
+    top:30px;
+    animation:parpadear 4s infinite;
+}
+
+@keyframes parpadear{
+    0%,90%,100%{ height:12px; }
+    95%{ height:2px; }
+}
+
+#ojo1{ left:45px; }
+#ojo2{ right:45px; }
+
+.brazo, .pierna{
+    position:absolute;
+    background:#f3e8ff;
+}
+
+.brazo{ width:20px; height:8px; top:55px; }
+#brazo1{ left:-20px; }
+#brazo2{ right:-20px; }
+
+.pierna{ width:10px; height:20px; bottom:-20px; }
+#pierna1{ left:50px; }
+#pierna2{ right:50px; }
+
+@keyframes moverExtremidades{
+    0%{ transform:rotate(0deg); }
+    50%{ transform:rotate(30deg); }
+    100%{ transform:rotate(0deg); }
+}
+
+.corriendo .brazo,
+.corriendo .pierna{
+    animation:moverExtremidades 0.2s infinite;
+}
+
+@keyframes caminar{
+    from{ left:-200px; }
+    to{ left:50%; transform:translateX(-50%); }
+}
+
+/* ================= CHAT ================= */
+
+#chat{
+    position:absolute;
+    bottom:12%;
+    left:50%;
+    transform:translateX(-50%);
+    background:black;
+    color:white;
+    padding:18px 25px;
+    border:3px solid white;
+    font-family:monospace;
+    font-size:16px;
+    display:none;
+    z-index:40;
+}
+
+.opcion{
+    margin:0 20px;
+    cursor:pointer;
+}
+
+.opcion:hover{
+    background:white;
+    color:black;
+    padding:3px 8px;
+}
+
+/* ================= CARTA ABIERTA ================= */
+
+#abierta{
+    position:absolute;
+    width:600px;              /* más ancho */
+    max-height:70vh;          /* máximo alto */
+    overflow-y:auto;          /* scroll si el texto es muy largo */
+    background:white;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%) scale(0);
+    border-radius:15px;
+    padding:35px;
+    text-align:center;
+    display:none;
+    z-index:60;
+    transition:1s;
+}
+
+
+.corazon{
+    font-size:45px;
+    animation:latir 1s infinite;
+}
+
+@keyframes latir{
+    0%{ transform:scale(1); }
+    50%{ transform:scale(1.3); }
+    100%{ transform:scale(1); }
+}
+/* ================= PENSAMIENTO ================= */
+
+#pensamiento{
+    position:absolute;
+    top:35%;
+    left:50%;
+    transform:translateX(-50%);
+    background:white;
+    color:black;
+    padding:10px 18px;
+    border-radius:20px;
+    font-family:monospace;
+    font-size:14px;
+    display:none;
+    z-index:45;
+}
+
+/* SONROJO */
+#carta::after{
+    content:"";
+    position:absolute;
+    width:60px;
+    height:20px;
+    background:rgba(255,150,150,0.6);
+    border-radius:50%;
+    bottom:20px;
+    left:45px;
+    opacity:0;
+    transition:opacity 0.5s;
+}
+
+.sonrojado::after{
+    opacity:1;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div id="agujero"></div>
+<div id="introTexto"></div>
+<div id="camino"></div>
+
+<div id="carta">
+    <div class="ojo" id="ojo1"></div>
+    <div class="ojo" id="ojo2"></div>
+    <div class="brazo" id="brazo1"></div>
+    <div class="brazo" id="brazo2"></div>
+    <div class="pierna" id="pierna1"></div>
+    <div class="pierna" id="pierna2"></div>
+</div>
+ <div id="pensamiento"></div>
+ <div id="chat">
+    * La carta te está mirando...<br><br>
+    ¿Lo quieres abrir?<br><br>
+    <span class="opcion" id="si">SI</span>
+    <span class="opcion" id="no">NO</span>
+</div>
+<div id="abierta">
+    <div class="corazon">💜</div>
+
+    <h2>Para ti, mi amor 💜</h2>
+
+    <p style="line-height:1.6; font-size:15px;">
+        Buenas noches, amor. Quería sorprenderte con este pequeño detalle. 
+        Sé que recién estamos empezando y llevamos pocos días, pero me hacía 
+        ilusión darte este regalito que hice mientras estaba desocupado y pensaba en ti.<br><br>
+
+        Quiero que sepas que te amo y que me gustaría estar a tu lado en los momentos 
+        más importantes, acompañarte cuando te sientas triste y también cuando estés feliz. 
+        Me encanta jugar Roblox contigo, haces que mis minutos sean mucho más divertidos. 
+        Gracias por ser mi compañera de juegos y también mi compañera de conversación.<br><br>
+
+        Me gustaría que esto crezca más, conocerte mejor, descubrir contigo muchas cosas 
+        y vivir todo lo posible juntos, porque aun así seguiré muy enamorado de ti.<br><br>
+
+        Gracias por existir, mi vida. 💜
+    </p>
+</div>
+
+
+<audio id="musica" src="musica.mp3"></audio>
+<audio id="blip" src="blip.mp3"></audio>
+<audio id="cosmico" src="cosmico.mp3"></audio>
+<audio id="explosionSound" src="explosion.mp3"></audio>
+<audio id="pasos" src="pasos.mp3"></audio>
+<audio id="typeSound" src="letra.mp3"></audio>
+
+<script>
+
+/* ===== FUNCIÓN TEXTO LETRA POR LETRA ===== */
+
+function escribirTexto(texto, elemento, velocidad = 40){
+    elemento.innerHTML="";
+    let i=0;
+    let sonido=document.getElementById("typeSound");
+
+    let intervalo=setInterval(function(){
+        if(i<texto.length){
+            elemento.innerHTML+=texto.charAt(i);
+
+            if(texto.charAt(i)!==" "){
+                sonido.currentTime=0;
+                sonido.play();
+            }
+
+            i++;
+        }else{
+            clearInterval(intervalo);
+        }
+    },velocidad);
+}
+
+/* ===== PARTÍCULAS ===== */
+
+for(let i=0;i<60;i++){
+    let p=document.createElement("div");
+    p.classList.add("particula");
+    p.style.left=Math.random()*100+"vw";
+    p.style.top=Math.random()*100+"vh";
+    document.body.appendChild(p);
+}
+
+/* ===== EXPLOSIÓN ===== */
+
+function crearExplosion(x,y){
+    for(let i=0;i<80;i++){
+        let part=document.createElement("div");
+        part.classList.add("explosion");
+        part.style.left=x+"px";
+        part.style.top=y+"px";
+        document.body.appendChild(part);
+
+        let angle=Math.random()*2*Math.PI;
+        let distance=Math.random()*300;
+
+        let dx=Math.cos(angle)*distance;
+        let dy=Math.sin(angle)*distance;
+
+        part.animate([
+            { transform:"translate(0,0)", opacity:1 },
+            { transform:`translate(${dx}px,${dy}px)`, opacity:0 }
+        ],{
+            duration:1000,
+            easing:"ease-out"
+        });
+
+        setTimeout(()=>{ part.remove(); },1000);
+    }
+}
+
+/* ===== ESTRELLAS ===== */
+
+let totalEstrellas=25;
+let estrellaCorrecta=Math.floor(Math.random()*totalEstrellas);
+
+let agujero=document.getElementById("agujero");
+let carta=document.getElementById("carta");
+let chat=document.getElementById("chat");
+let pensamiento=document.getElementById("pensamiento");
+let abierta=document.getElementById("abierta");
+let introTexto=document.getElementById("introTexto");
+let camino=document.getElementById("camino");
+let musica=document.getElementById("musica");
+let blip=document.getElementById("blip");
+let cosmico=document.getElementById("cosmico");
+let explosionSound=document.getElementById("explosionSound");
+let pasos=document.getElementById("pasos");
+
+for(let i=0;i<totalEstrellas;i++){
+
+    let star=document.createElement("div");
+    star.classList.add("star");
+    star.style.left=Math.random()*95+"vw";
+    star.style.top=Math.random()*95+"vh";
+
+    if(i===estrellaCorrecta){
+
+        star.style.animation="brilloEspecial 1.8s infinite alternate";
+
+        star.addEventListener("click",function(){
+
+            cosmico.play();
+            explosionSound.play();
+            document.body.classList.add("shake");
+
+            let rect=star.getBoundingClientRect();
+            crearExplosion(rect.left+20,rect.top+20);
+
+            document.querySelectorAll(".particula").forEach(p=>{
+                p.style.transition="3s";
+                p.style.left="50vw";
+                p.style.top="50vh";
+            });
+
+            setTimeout(()=>{
+                document.body.classList.remove("shake");
+                agujero.style.display="block";
+                agujero.style.animation="absorber 4s forwards";
+            },1200);
+
+            setTimeout(()=>{
+                document.body.style.background="black";
+            },5000);
+
+            setTimeout(()=>{
+                introTexto.style.opacity="1";
+                escribirTexto("* Alguien se acerca...", introTexto, 45);
+            },6000);
+
+            setTimeout(()=>{
+                escribirTexto("* Parece que tiene curiosidad de saber quién eres...", introTexto, 40);
+            },9000);
+
+            setTimeout(()=>{
+                introTexto.style.opacity="0";
+            },12000);
+
+            setTimeout(()=>{
+                camino.style.display="block";
+                carta.style.display="block";
+                carta.classList.add("corriendo");
+                carta.style.animation="caminar 5s forwards";
+                pasos.play();
+            },13000);
+
+            setTimeout(()=>{
+                carta.classList.remove("corriendo");
+                pasos.pause();
+                musica.play();
+            },18000);
+        });
+
+    }else{
+        star.addEventListener("click",function(){
+            star.style.opacity="0.3";
+        });
+    }
+
+    document.body.appendChild(star);
+}
+
+/* ===== INTENTA ESCAPAR ===== */
+
+let veces=0;
+
+carta.addEventListener("mouseover",function(){
+
+    if(veces < 3){
+        carta.classList.add("corriendo");
+        carta.style.left=(Math.random()*70+10)+"%";
+        carta.style.top=(Math.random()*60+20)+"%";
+        veces++;
+    }else{
+    carta.classList.remove("corriendo");
+    carta.style.transition="2s";
+    carta.style.left="50%";
+    carta.style.top="50%";
+
+    carta.classList.add("sonrojado");
+
+    pensamiento.style.display="block";
+    escribirTexto("💭 Tú eres esa persona especial...", pensamiento, 50);
+
+    setTimeout(()=>{
+        chat.style.display="block";
+        blip.play();
+    },3000);
+}
+});
+
+/* ===== OPCIONES ===== */
+
+document.getElementById("si").addEventListener("click",function(){
+    carta.style.display="none";
+    chat.style.display="none";
+    abierta.style.display="block";
+    setTimeout(()=>{ abierta.style.transform="translate(-50%,-50%) scale(1)"; },100);
+});
+
+document.getElementById("no").addEventListener("click",function(){
+    location.reload();
+});
+
+</script>
+
+</body>
+</html>
+
